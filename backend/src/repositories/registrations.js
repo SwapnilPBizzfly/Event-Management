@@ -1,0 +1,2 @@
+export async function myRegistrations(client,id){return (await client.query(`SELECT r.*,row_to_json(e.*) AS event FROM registrations r JOIN events e ON e.id=r.event_id WHERE r.participant_id=$1 AND r.status='registered' ORDER BY e.starts_at`,[id])).rows}
+export async function cancelRegistration(client,id,userId){return (await client.query(`UPDATE registrations SET status='cancelled',cancelled_at=NOW() WHERE id=$1 AND participant_id=$2 AND status='registered' RETURNING *`,[id,userId])).rows[0]}

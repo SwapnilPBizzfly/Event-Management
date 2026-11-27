@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS users(id BIGSERIAL PRIMARY KEY,name VARCHAR(100) NOT NULL,email VARCHAR(255) NOT NULL UNIQUE,password_hash TEXT NOT NULL,role VARCHAR(20) NOT NULL CHECK(role IN ('organizer','participant')),created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
+CREATE TABLE IF NOT EXISTS events(id BIGSERIAL PRIMARY KEY,organizer_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,title VARCHAR(200) NOT NULL,description TEXT NOT NULL,location VARCHAR(300) NOT NULL,starts_at TIMESTAMPTZ NOT NULL,capacity INTEGER NOT NULL CHECK(capacity>0),created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
+CREATE INDEX IF NOT EXISTS events_starts_at_idx ON events(starts_at);
+CREATE TABLE IF NOT EXISTS registrations(id BIGSERIAL PRIMARY KEY,event_id BIGINT NOT NULL REFERENCES events(id) ON DELETE CASCADE,participant_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,status VARCHAR(20) NOT NULL CHECK(status IN ('registered','cancelled')),registered_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),cancelled_at TIMESTAMPTZ);
+CREATE UNIQUE INDEX IF NOT EXISTS registrations_active_unique ON registrations(event_id,participant_id) WHERE status='registered';
+CREATE INDEX IF NOT EXISTS registrations_participant_idx ON registrations(participant_id);
